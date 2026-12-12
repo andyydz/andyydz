@@ -4,6 +4,7 @@ import math
 import random
 import os
 import hashlib
+import colorsys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -12,6 +13,7 @@ from urllib.request import Request, urlopen
 from xml.sax.saxutils import escape
 
 OWNER = "andyydz"
+MAX_PROJECT_REPOS = 30
 PALETTE = [
     "#0F2C3D",
     "#2D4F56",
@@ -154,6 +156,7 @@ def discover_repositories():
                 "fork": forks,
             })
 
+    candidates = candidates[:MAX_PROJECT_REPOS]
     now = datetime.now(timezone.utc)
     year_start = datetime(now.year, 1, 1, tzinfo=timezone.utc)
     since = year_start.isoformat()
@@ -195,12 +198,12 @@ def discover_repositories():
         reverse=True,
     )
     if active:
-        return active[:12]
+        return active
 
     for repo in candidates:
         repo.setdefault("yearly_commits", 0)
         repo.setdefault("latest_commit", None)
-    return candidates[:12]
+    return candidates
 
 
 def category_for(repo):
@@ -219,7 +222,7 @@ def category_for(repo):
     return "Other"
 
 
-def palette_for(category, index, repo_name=""):
+def palette_for(category, index, repo_name="", occurrence=0, category_size=1):
     language_map = {
         "Python": "#0F2C3D",
         "Security / SOC": "#547A6E",
@@ -228,14 +231,31 @@ def palette_for(category, index, repo_name=""):
         "Java / SQL": "#6E4E3D",
         "Writeups": "#A6B7A1",
     }
-    if category in language_map:
-        return language_map[category]
-    seed = f"{category}|{repo_name}|{index}".encode("utf-8")
-    return PALETTE[int(hashlib.sha256(seed).hexdigest(), 16) % len(PALETTE)]
+    fill = language_map.get(category)
+    if fill is None:
+        seed = f"{category}|{repo_name}|{index}".encode("utf-8")
+        fill = PALETTE[int(hashlib.sha256(seed).hexdigest(), 16) % len(PALETTE)]
+    if occurrence == 0:
+        return fill
+
+    hue, lightness, saturation = colorsys.rgb_to_hls(
+        *(int(fill[offset:offset + 2], 16) / 255 for offset in (1, 3, 5))
+    )
+    category_position = occurrence / max(category_size - 1, 1)
+    hue = (hue + (category_position - 0.5) * (24 / 360)) % 1
+    lightness += (category_position - 0.5) * 0.16
+    red, green, blue = colorsys.hls_to_rgb(
+        hue, max(0.25, min(0.78, lightness)), saturation
+    )
+    return "#{:02X}{:02X}{:02X}".format(
+        round(red * 255), round(green * 255), round(blue * 255)
+    )
 
 
 def text_for(fill):
-    return "#0F2027" if fill in {"#A6B7A1", "#D4C8B5", "#C4936A"} else "#F8FAFC"
+    red, green, blue = (int(fill[offset:offset + 2], 16) for offset in (1, 3, 5))
+    luminance = (red * 299 + green * 587 + blue * 114) / 1000
+    return "#0F2027" if luminance >= 145 else "#F8FAFC"
 
 
 def gradient_id(fill):
@@ -274,8 +294,8 @@ def wrap_label(name):
     return [name[:18], name[18:]]
 
 
-def node_radius(repo, index):
-    """Deterministic 23-37px radius, weighted gently by activity/stars."""
+def node_radius(repo, index, repo_count=9):
+    """Scale deterministic activity-weighted node sizes down as the map fills."""
     activity = int(repo.get("yearly_commits") or 0)
     stars = int(repo.get("stars") or 0)
     seed = f"{repo['name']}|{activity}|{stars}|{index}".encode("utf-8")
@@ -283,7 +303,9 @@ def node_radius(repo, index):
     jitter = digest % 15
     activity_weight = min(activity / 900.0, 1.0)
     star_weight = min(stars / 20.0, 1.0)
-    return round(23 + jitter * 0.55 + activity_weight * 3.0 + star_weight * 2.0, 1)
+    base_radius = 23 + jitter * 0.55 + activity_weight * 3.0 + star_weight * 2.0
+    density_scale = min(1.0, math.sqrt(9 / max(repo_count, 1)))
+    return round(max(12.0, base_radius * density_scale), 1)
 
 
 def force_layout(repos):
@@ -358,7 +380,8 @@ def force_layout(repos):
 
     # Final collision pass uses activity-sized radii and padded label boxes.
     hub_x, hub_y = 590, 314
-    hub_clearance = 118
+    density_scale = min(1.0, math.sqrt(9 / count))
+    hub_clearance = max(74, 118 * density_scale)
     for i in range(count):
         dx = positions[i][0] - hub_x
         dy = positions[i][1] - hub_y
@@ -376,9 +399,9 @@ def force_layout(repos):
                 xj, yj = positions[j]
                 dx, dy = xj - xi, yj - yi
                 distance = max(math.sqrt(dx * dx + dy * dy), 1)
-                ri = node_radius(repos[i], i)
-                rj = node_radius(repos[j], j)
-                minimum = ri + rj + 56
+                ri = node_radius(repos[i], i, count)
+                rj = node_radius(repos[j], j, count)
+                minimum = ri + rj + max(20, 56 * density_scale)
                 if distance < minimum:
                     ux, uy = dx / distance, dy / distance
                     push = (minimum - distance) / 2
@@ -408,15 +431,21 @@ def generate_svg(theme, repos, profile_contribution_total=None):
     hub_x, hub_y = 590, 314
 
     positions = force_layout(repos)
-    category_counts = {}
+    legend_items = []
+    category_occurrences = {}
+    category_sizes = {}
     for repo in repos:
         category = category_for(repo)
-        category_counts[category] = category_counts.get(category, 0) + 1
-
-    legend_items = []
+        category_sizes[category] = category_sizes.get(category, 0) + 1
+    node_fills = []
     for index, repo in enumerate(repos):
         category = category_for(repo)
-        color = palette_for(category, index, repo["name"])
+        occurrence = category_occurrences.get(category, 0)
+        color = palette_for(
+            category, index, repo["name"], occurrence, category_sizes[category]
+        )
+        node_fills.append(color)
+        category_occurrences[category] = occurrence + 1
         if category not in [item[0] for item in legend_items]:
             legend_items.append((category, color))
 
@@ -466,7 +495,7 @@ def generate_svg(theme, repos, profile_contribution_total=None):
                 f'<stop offset="100%" stop-color="{rgb_shift(fill, -12)}"/>'
                 "</linearGradient>"
             )
-            for fill in PALETTE
+            for fill in dict.fromkeys(node_fills)
         ],
         '<clipPath id="clip"><rect width="1180" height="610" rx="24"/></clipPath>',
         "</defs>",
@@ -475,7 +504,7 @@ def generate_svg(theme, repos, profile_contribution_total=None):
         f'<rect x="24" y="24" width="1132" height="562" rx="20" fill="{panel}" fill-opacity="{0.72 if dark else 0.78}" stroke="{surface}" stroke-opacity="{0.68 if dark else 0.82}" stroke-width="1"/>',
         f'<text x="48" y="66" font-family="Menlo, Consolas, monospace" font-size="10" font-weight="700" letter-spacing="2" fill="{accent}">PROJECT MAP</text>',
         f'<text x="48" y="96" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="700" fill="{ink}">Everything I build, and how it connects</text>',
-        f'<text x="48" y="118" font-family="Menlo, Consolas, monospace" font-size="11" fill="{muted}">Size reflects activity · Lines connect shared domains &amp; languages</text>',
+        f'<text x="48" y="118" font-family="Menlo, Consolas, monospace" font-size="11" fill="{muted}">Node size reflects activity and map density · Lines connect shared domains &amp; languages</text>',
     ]
 
     repo_positions = {repo["name"]: positions[index] for index, repo in enumerate(repos)}
@@ -522,9 +551,9 @@ def generate_svg(theme, repos, profile_contribution_total=None):
         name = repo["name"]
         x, y = positions[index]
         category = category_for(repo)
-        fill = palette_for(category, index, name)
+        fill = node_fills[index]
         label_color = text_for(fill)
-        radius = node_radius(repo, index)
+        radius = node_radius(repo, index, len(repos))
         durations = [10, 12, 14, 16, 11]
         duration = durations[index % len(durations)]
         phase = (index * 1.37) % duration
@@ -548,8 +577,8 @@ def generate_svg(theme, repos, profile_contribution_total=None):
             f'<circle cx="{x}" cy="{y}" r="{radius}" fill="url(#{gradient_id(fill)})" fill-opacity="0.92"/>'
         )
         label_parts = wrap_label(name)
-        label_font = 8.5 if radius < 27 else 9.0
-        label_gap = 10 if radius < 27 else 11
+        label_font = 7.5 if radius < 21 else 8.5 if radius < 27 else 9.0
+        label_gap = 8 if radius < 21 else 10 if radius < 27 else 11
         first_y = y - (label_gap if len(label_parts) > 1 else 1)
         for part_index, label in enumerate(label_parts[:2]):
             parts.append(
