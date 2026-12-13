@@ -110,7 +110,3 @@ I build Python tools for alert normalization and triage, and design segmented ne
   <source media="(prefers-color-scheme: light)" srcset="./project-map-light.svg">
   <img alt="Andyydz project map — everything I build and how it connects" src="./project-map-dark.svg" width="100%">
 </picture>
-
-<div align="center">
-  <img src="./assets/cat-sleeping.gif" alt="Sleeping black cat with Zzz marks" width="294">
-</div>
