@@ -92,11 +92,11 @@
 <text x="970.8" y="439" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="9.0" font-weight="700" fill="#0F2027">andyy-s-site</text>
 <text x="970.8" y="483.8" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="9" fill="#28623A">★ 1 · TypeScript</text></a></g>
 <g><animateTransform attributeName="transform" type="translate" values="0 0; 4 2; 2 -4; -2 -2; -4 2; 0 0" keyTimes="0;0.2;0.4;0.6;0.8;1" calcMode="spline" keySplines="0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95" dur="16s" begin="-4.11s" repeatCount="indefinite"/>
-<a href="https://github.com/andyydz/python-soc-automation" target="_blank"><circle cx="465.7" cy="440" r="40.0" fill="#193A66" fill-opacity="0.28" stroke="#193A66" stroke-width="2" stroke-opacity="0.68"><animate attributeName="stroke-opacity" values="0.68;0.92;0.68" dur="5.75s" begin="0.8400000000000001s" repeatCount="indefinite"/></circle>
-<circle cx="465.7" cy="440" r="31.0" fill="url(#node-193a66)" fill-opacity="0.92"/>
-<text x="465.7" y="429" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="9.0" font-weight="700" fill="#F8FAFC">python-soc</text>
-<text x="465.7" y="440" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="9.0" font-weight="700" fill="#F8FAFC">automation</text>
-<text x="465.7" y="486.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="9" fill="#28623A">★ 1 · Python</text></a></g>
+<a href="https://github.com/andyydz/python-soc-automation" target="_blank"><circle cx="465.7" cy="440" r="34.6" fill="#193A66" fill-opacity="0.28" stroke="#193A66" stroke-width="2" stroke-opacity="0.68"><animate attributeName="stroke-opacity" values="0.68;0.92;0.68" dur="5.75s" begin="0.8400000000000001s" repeatCount="indefinite"/></circle>
+<circle cx="465.7" cy="440" r="25.6" fill="url(#node-193a66)" fill-opacity="0.92"/>
+<text x="465.7" y="430" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#F8FAFC">python-soc</text>
+<text x="465.7" y="440" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#F8FAFC">automation</text>
+<text x="465.7" y="480.6" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="9" fill="#28623A">★ 1 · Python</text></a></g>
 <g><animateTransform attributeName="transform" type="translate" values="0 0; 5 3; 2 -6; -2 -3; -5 3; 0 0" keyTimes="0;0.2;0.4;0.6;0.8;1" calcMode="spline" keySplines="0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95" dur="11s" begin="-5.48s" repeatCount="indefinite"/>
 <a href="https://github.com/andyydz/SOC-Portfolio" target="_blank"><circle cx="798.2" cy="440" r="36.8" fill="#65928D" fill-opacity="0.28" stroke="#65928D" stroke-width="2" stroke-opacity="0.68"><animate attributeName="stroke-opacity" values="0.68;0.92;0.68" dur="6.0s" begin="1.12s" repeatCount="indefinite"/></circle>
 <circle cx="798.2" cy="440" r="27.8" fill="url(#node-65928d)" fill-opacity="0.92"/>
@@ -132,5 +132,5 @@
 <circle cx="276" cy="555" r="4" fill="url(#node-2d4f56)" fill-opacity="0.92"/><text x="286" y="559" font-family="Menlo, Consolas, monospace" font-size="8.5" fill="#0F3F3F">Network</text>
 <circle cx="348" cy="555" r="4" fill="url(#node-6e4e3d)" fill-opacity="0.92"/><text x="358" y="559" font-family="Menlo, Consolas, monospace" font-size="8.5" fill="#0F3F3F">Java</text>
 <circle cx="420" cy="555" r="4" fill="url(#node-547a6e)" fill-opacity="0.92"/><text x="430" y="559" font-family="Menlo, Consolas, monospace" font-size="8.5" fill="#0F3F3F">Other</text>
-<text x="1132" y="558" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="9" fill="#28623A">1354 commits in 2026 · latest 09 Dec 2026</text>
+<text x="1132" y="558" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="9" fill="#28623A">1369 commits in 2026 · latest 21 Dec 2026</text>
 </g></svg>
